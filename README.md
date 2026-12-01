@@ -1,4 +1,4 @@
-# DataJejak M1: trade_headline collector
+# DataJejak: trade_headline snapshots and web interface
 
 M1 is a Python collection/comparison foundation for DOSM's `trade_headline`
 monthly trade-in-goods dataset. It creates a local SQLite baseline and a
@@ -75,18 +75,21 @@ values and metrics missing from either schema are reported, not coerced.
 ## M1/M2 limitations
 
 The collector currently expects DOSM's three known series and one common
-latest month. Comparisons are not persisted and the engine does not configure
-Neon, run migrations, or export web-ready data. Successful collection runs
+latest month. Comparisons are not persisted, and the engine does not configure
+Neon, run migrations, or serve official web data. Successful collection runs
 are recorded; rejected runs are surfaced on stderr but are not logged as
 successful collection events.
 
-## M3 web interface
+## M3-M4 web interface
 
-The Next.js app is in `web/`. It provides the official-source Overview, Dataset,
-and Compare pages plus a separate fictional demo. The official web API reports
-`unconfigured` until a read-only snapshot service is connected; it does not
-read the local SQLite baseline or present it as live data. Demo API responses
-are synthetic and isolated under `/api/demo`.
+The Next.js app is in `web/`. Official-source Overview, Dataset, Compare,
+Impact, and Citation routes retain an explicit `unconfigured` state until a
+read-only snapshot service is connected. They do not read the local SQLite
+baseline or substitute demo values. The separately labelled synthetic demo
+demonstrates matching-period total or average changes, missing months,
+direction reversals, stable citations, and bounded CSV comparisons. Rate
+series are averaged in percentage points rather than summed. CSV exports
+carry attribution and snapshot hashes and escape formula-like text.
 
 ```powershell
 cd web
@@ -98,5 +101,5 @@ npm run test:e2e
 npm run build
 ```
 
-The demo works without database credentials. It is not a Vercel deployment and
-does not configure Neon.
+The synthetic demo works without database credentials. It is not a Vercel
+deployment and does not configure Neon.

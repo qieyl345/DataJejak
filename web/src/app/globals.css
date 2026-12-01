@@ -506,6 +506,17 @@ h3 {
   background: var(--card-stock);
 }
 
+.field input {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--card-stock);
+  color: var(--ink);
+  font: inherit;
+}
+
 .field select:disabled {
   border-color: var(--rule);
   color: var(--muted);
@@ -735,6 +746,33 @@ h3 {
   border-bottom: 1px solid var(--ink);
 }
 
+.demo-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.demo-navigation-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.demo-navigation-link:hover {
+  color: var(--ink);
+}
+
+.demo-navigation-link[aria-current="page"] {
+  border-bottom-color: var(--blue);
+  color: var(--ink);
+}
+
 .demo-tab {
   min-height: 44px;
   padding: 9px 15px;
@@ -801,6 +839,76 @@ h3 {
 
 .impact-item strong {
   font-variant-numeric: tabular-nums;
+}
+
+.impact-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule-light);
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.impact-summary strong {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.impact-summary span {
+  color: var(--muted);
+}
+
+.range-error {
+  padding: 10px 0;
+  color: var(--negative);
+  font-weight: 650;
+}
+
+.factual-note {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-light);
+}
+
+.hash-value,
+.citation-url {
+  overflow-wrap: anywhere;
+}
+
+.citation-text {
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.citation-snapshot-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-light);
+  list-style: none;
+}
+
+.citation-snapshot-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.citation-snapshot-list time {
+  color: var(--muted);
 }
 
 .site-footer {
@@ -934,6 +1042,10 @@ h3 {
   }
 
   .field select {
+    width: 100%;
+  }
+
+  .field input {
     width: 100%;
   }
 

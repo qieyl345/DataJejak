@@ -28,6 +28,9 @@ it with another snapshot.
 - M2 compares snapshots and identifies new periods, historical backfills,
   revisions, removals, restorations, schema changes, and numeric impacts.
 - M3 provides Overview, Dataset, Compare, and a separately isolated Demo mode.
+- M4 adds unit-valid impact summaries, stable snapshot citations, and bounded
+  comparison CSV export to the synthetic demo; official routes remain
+  unavailable until a read-only snapshot service is connected.
 - The requested API is read-only and requires no login.
 - No Neon credentials are configured. Real-data UI must report unavailable or
   unconfigured data rather than inventing live values.
@@ -53,5 +56,5 @@ Do not present synthetic data as an official observation.
 - Report unavailable data and missing periods explicitly.
 
 ## Accessibility & Inclusion
-M3 must support keyboard interaction, remain usable at 360px viewport width,
-and label changes with text in addition to color.
+M3/M4 must support keyboard interaction, remain usable at 360px viewport
+width, and label changes with text in addition to color.

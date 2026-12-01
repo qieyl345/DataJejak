@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DemoNavigation } from "@/components/DemoNavigation";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export function SiteFrame({
@@ -20,6 +21,7 @@ export function SiteFrame({
           <p>Every name, date, snapshot, and value in this mode is fictional.</p>
         </div>
       ) : null}
+      {demo ? <DemoNavigation /> : null}
       <main className="page-content" id="main-content">
         {children}
       </main>

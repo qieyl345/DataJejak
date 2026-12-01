@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   CartesianGrid,
@@ -12,6 +13,7 @@ import {
 } from "recharts";
 import { ResourceState } from "@/components/ResourceState";
 import { useApiData } from "@/hooks/useApiData";
+import { getMonthlyPeriods } from "@/lib/demo";
 import type {
   DemoChangeKind,
   DemoComparison,
@@ -77,6 +79,16 @@ function formatImpact(
   const signed = rounded > 0 ? `+${rounded}` : `${rounded}`;
   if (suffix === "points") return `${signed} percentage points`;
   return `${signed}%`;
+}
+
+function isValidMonthRange(start: string, end: string) {
+  try {
+    getMonthlyPeriods(start, end);
+    return true;
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
 }
 
 export function DemoExperience() {
@@ -282,6 +294,7 @@ function DemoDataset({
                   <th scope="col">Snapshot</th>
                   <th scope="col">Captured</th>
                   <th scope="col">Rows</th>
+                  <th scope="col">Citation</th>
                 </tr>
               </thead>
               <tbody>
@@ -296,6 +309,14 @@ function DemoDataset({
                       <time dateTime={snapshot.capturedAt}>{snapshot.capturedAt}</time>
                     </td>
                     <td>{snapshot.rowCount}</td>
+                    <td>
+                      <Link
+                        className="text-link"
+                        href={`/demo/citation?snapshot=${encodeURIComponent(snapshot.id)}`}
+                      >
+                        Cite snapshot
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -452,10 +473,21 @@ function DemoCompare({
   series: DemoSeries;
   snapshots: DemoSnapshotInfo[];
 }) {
+  const [exportStart, setExportStart] = useState("2024-12");
+  const [exportEnd, setExportEnd] = useState("2025-04");
   const result = comparison.status === "ready" ? comparison.data : null;
   const visibleChanges =
     result?.changes.filter((change) => filter === "all" || change.kind === filter) ?? [];
   const seriesLabel = seriesDescription(series);
+  const exportRangeValid = isValidMonthRange(exportStart, exportEnd);
+  const exportQuery = new URLSearchParams({
+    previous: previousId,
+    current: currentId,
+    start: exportStart,
+    end: exportEnd,
+    filter,
+  });
+  const exportPath = `/api/demo/export?${exportQuery.toString()}`;
 
   return (
     <>
@@ -708,6 +740,48 @@ function DemoCompare({
                 <p className="subtle">No missing value is treated as zero.</p>
               </div>
             )}
+          </section>
+
+          <section aria-labelledby="comparison-export-heading" className="index-section">
+            <div className="section-heading">
+              <h2 id="comparison-export-heading">Download comparison CSV</h2>
+              <p>Attribution and inclusive period bounds travel with every export</p>
+            </div>
+            <div className="form-row">
+              <div className="field">
+                <label htmlFor="export-start">From month</label>
+                <input
+                  id="export-start"
+                  max={exportEnd}
+                  onChange={(event) => setExportStart(event.target.value)}
+                  type="month"
+                  value={exportStart}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="export-end">Through month</label>
+                <input
+                  id="export-end"
+                  min={exportStart}
+                  onChange={(event) => setExportEnd(event.target.value)}
+                  type="month"
+                  value={exportEnd}
+                />
+              </div>
+              {exportRangeValid ? (
+                <a className="action-link" href={exportPath}>
+                  Download selected comparison
+                </a>
+              ) : (
+                <button className="action-button" disabled type="button">
+                  Correct the period range
+                </button>
+              )}
+            </div>
+            <p className="subtle">
+              Exports cover at most 120 months and 10,000 changed rows. Spreadsheet formula-like
+              text is escaped; numeric values remain numeric.
+            </p>
           </section>
         </>
       ) : null}
