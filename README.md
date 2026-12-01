@@ -4,8 +4,7 @@ M1 is a Python collection/comparison foundation for DOSM's `trade_headline`
 monthly trade-in-goods dataset. It creates a local SQLite baseline and a
 successful-run history, validates source responses before persistence, and
 includes a PostgreSQL/Neon schema migration for a later configured database.
-There is no frontend, deployment, GitHub repository, or live Neon connection
-in this milestone.
+The M1 milestone has no frontend, deployment, or live Neon connection.
 
 ## Verified source
 
@@ -57,11 +56,27 @@ defines the equivalent Postgres tables and numeric columns; it was not run
 because no `DATABASE_URL` was supplied. No credentials are needed to run the
 local collector.
 
-## M1 limitations
+## M2 comparisons
+
+`datajejak.comparison.compare_snapshots(previous, current, history=())`
+classifies new periods, historical backfills, revised values, removals, and
+restorations; it reports schema additions/removals independently. Pass older
+snapshots (excluding `previous`) in `history` to identify restored keys.
+Comparisons are deterministic and in-memory; they do not create or mutate
+collection snapshots.
+
+`calculate_impacts(previous, current, column, series=None)` returns per-key
+changes only for matching `(date, series)` periods and separately identifies
+unmatched periods. Level-series percent changes use the previous value as the
+denominator; a zero baseline has undefined (`None`) percent change. Growth
+series report percentage-point change instead of percent change. Nullable
+values and metrics missing from either schema are reported, not coerced.
+
+## M1/M2 limitations
 
 The collector currently expects DOSM's three known series and one common
-latest month. It does not configure Neon, run migrations, export web-ready
-data, or include the approved Next.js/Recharts frontend or CI/Vercel setup.
-`compare_rows` is the row-level comparison primitive; user-facing revision
-interpretation is outside M1. Successful runs are recorded; rejected runs
-are surfaced on stderr but are not stored as successful collection events.
+latest month. Comparisons are not persisted and the engine does not configure
+Neon, run migrations, export web-ready data, or include the approved
+Next.js/Recharts frontend or CI/Vercel setup. Successful collection runs are
+recorded; rejected runs are surfaced on stderr but are not logged as
+successful collection events.
