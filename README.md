@@ -76,7 +76,27 @@ values and metrics missing from either schema are reported, not coerced.
 
 The collector currently expects DOSM's three known series and one common
 latest month. Comparisons are not persisted and the engine does not configure
-Neon, run migrations, export web-ready data, or include the approved
-Next.js/Recharts frontend or CI/Vercel setup. Successful collection runs are
-recorded; rejected runs are surfaced on stderr but are not logged as
+Neon, run migrations, or export web-ready data. Successful collection runs
+are recorded; rejected runs are surfaced on stderr but are not logged as
 successful collection events.
+
+## M3 web interface
+
+The Next.js app is in `web/`. It provides the official-source Overview, Dataset,
+and Compare pages plus a separate fictional demo. The official web API reports
+`unconfigured` until a read-only snapshot service is connected; it does not
+read the local SQLite baseline or present it as live data. Demo API responses
+are synthetic and isolated under `/api/demo`.
+
+```powershell
+cd web
+npm ci
+npx playwright install chromium # once per machine
+npm run dev
+npm run lint
+npm run test:e2e
+npm run build
+```
+
+The demo works without database credentials. It is not a Vercel deployment and
+does not configure Neon.

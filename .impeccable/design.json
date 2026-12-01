@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T15:08:06+08:00",
+  "title": "Design System: DataJejak",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "snapshot-rest",
+        "value": "2px 3px 0 rgb(23 43 56 / 10%)",
+        "purpose": "Small hard-offset card separation in the archive fan."
+      },
+      {
+        "name": "snapshot-selected",
+        "value": "3px 6px 0 rgb(23 43 56 / 16%)",
+        "purpose": "Selected snapshot lift in the archive fan."
+      }
+    ],
+    "motion": [
+      {
+        "name": "snapshot-transition",
+        "value": "160ms ease-out",
+        "purpose": "Transform and shadow movement on snapshot cards."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Near-immediate animations and transitions under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "760px",
+        "purpose": "Resets fan angles and offsets, collapses navigation, and converts cards and tables to mobile scrolling."
+      }
+    ],
+    "colorMeta": {
+      "lime-tab": {
+        "role": "secondary",
+        "displayName": "Lime Tab",
+        "canonical": "#c5d66d",
+        "tonalRamp": ["#c5d66d"]
+      },
+      "cobalt-rule": {
+        "role": "primary",
+        "displayName": "Cobalt Rule",
+        "canonical": "#236a9a",
+        "tonalRamp": ["#236a9a"]
+      },
+      "old-chart-rule": {
+        "role": "tertiary",
+        "displayName": "Old Chart Rule",
+        "canonical": "#687780",
+        "tonalRamp": ["#687780"]
+      }
+    },
+    "typographyMeta": {
+      "compact": {
+        "displayName": "Compact",
+        "purpose": "Section helper copy, snapshot role controls, demo banner copy, and footer labels."
+      },
+      "support": {
+        "displayName": "Support",
+        "purpose": "0.76rem snapshot-card descriptive copy."
+      },
+      "mono-support": {
+        "displayName": "Mono Support",
+        "purpose": "0.78rem snapshot dates and compact monospace labels."
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Square deep-cobalt primary action.",
+      "html": "<button class=\"ds-btn-primary\">Compare snapshots</button>",
+      "css": ".ds-btn-primary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #174e72;border-radius:0;background:#174e72;color:#fff;font-family:Arial,\"Segoe UI\",sans-serif;font-size:16px;font-weight:700}.ds-btn-primary:hover{border-color:#0e3c5a;background:#0e3c5a}.ds-btn-primary:focus-visible{outline:3px solid #8b4b00;outline-offset:3px}"
+    },
+    {
+      "name": "Snapshot Role Button",
+      "kind": "button",
+      "refersTo": "role-button",
+      "description": "Compact highlighted Earlier/Later selector.",
+      "html": "<button class=\"ds-role ds-role-selected\" aria-pressed=\"true\">Earlier</button>",
+      "css": ".ds-role{min-height:42px;padding:7px 10px;border:1px solid #aab8c0;border-radius:0;background:transparent;color:#172b38;font-family:Arial,\"Segoe UI\",sans-serif;font-size:.88rem;font-weight:650;cursor:pointer}.ds-role:hover{border-color:#174e72}.ds-role:focus-visible{outline:3px solid #8b4b00;outline-offset:3px}.ds-role-selected{border-color:#172b38;background:#172b38;color:#fff}"
+    },
+    {
+      "name": "Selected Record Pair",
+      "kind": "custom",
+      "description": "Side-by-side earlier/later records with IDs and capture dates.",
+      "html": "<div class=\"ds-record-pair\"><article class=\"ds-selected-record ds-earlier\"><span>Earlier record</span><strong>July 2025</strong><span class=\"ds-id\">snapshot-2025-07</span><time>Captured 2025-07-31</time></article><span class=\"ds-connector\">→</span><article class=\"ds-selected-record ds-later\"><span>Later record</span><strong>August 2025</strong><span class=\"ds-id\">snapshot-2025-08</span><time>Captured 2025-08-31</time></article></div>",
+      "css": ".ds-record-pair{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch;gap:8px;padding:12px 0;border-top:1px solid #aab8c0;border-bottom:1px solid #aab8c0}.ds-selected-record{display:grid;gap:4px;padding:12px;border:1px solid #aab8c0;border-top:4px solid #236a9a;background:#f5f7f7}.ds-later{border-top-color:#c5d66d}.ds-selected-record>span:first-child,.ds-selected-record time{color:#4d5d67;font-family:\"Cascadia Mono\",Consolas,monospace;font-size:.72rem}.ds-selected-record>span:first-child{text-transform:uppercase}.ds-id{overflow-wrap:anywhere}.ds-connector{align-self:center;justify-self:center;color:#174e72;font-family:\"Cascadia Mono\",Consolas,monospace}"
+    },
+    {
+      "name": "Pivot Snapshot Fan",
+      "kind": "card",
+      "description": "Desktop fan at ±4 degrees with selection lift; mobile rail resets angles.",
+      "html": "<div class=\"ds-fan\"><article class=\"ds-snapshot ds-left\"><div class=\"ds-record-head\"><span>INDEX 01</span><span>3 rows</span></div><h3>July 2025</h3><p>snapshot-2025-07</p><time>2025-07-31</time></article><article class=\"ds-snapshot ds-center ds-selected\"><div class=\"ds-record-head\"><span>INDEX 02</span><span>3 rows</span></div><h3>August 2025</h3><p>snapshot-2025-08</p><time>2025-08-31</time></article><article class=\"ds-snapshot ds-right\"><div class=\"ds-record-head\"><span>INDEX 03</span><span>3 rows</span></div><h3>September 2025</h3><p>snapshot-2025-09</p><time>2025-09-30</time></article></div>",
+      "css": ".ds-fan{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.ds-snapshot{--fan-angle:0deg;--fan-offset:0px;--selection-lift:0px;min-width:0;padding:16px;border:1px solid #aab8c0;border-top:5px solid #c5d66d;border-radius:0;background:#f5f7f7;box-shadow:2px 3px 0 rgb(23 43 56 / 10%);transform-origin:50% 0;transform:translateY(calc(var(--fan-offset) + var(--selection-lift))) rotate(var(--fan-angle));transition:transform 160ms ease-out,box-shadow 160ms ease-out}.ds-left{--fan-angle:-4deg;--fan-offset:8px}.ds-right{--fan-angle:4deg;--fan-offset:8px}.ds-center{--fan-offset:-5px}.ds-selected{--selection-lift:-4px;z-index:4;border-top-color:#236a9a;box-shadow:3px 6px 0 rgb(23 43 56 / 16%)}.ds-record-head{display:flex;justify-content:space-between}.ds-record-head span,.ds-snapshot p,.ds-snapshot time{font-family:\"Cascadia Mono\",Consolas,monospace}.ds-snapshot p{font-size:.76rem}.ds-snapshot time{color:#4d5d67;font-size:.78rem}@media(max-width:760px){.ds-fan{display:flex;overflow-x:auto;gap:14px;scroll-snap-type:x mandatory}.ds-snapshot{flex:0 0 min(83vw,360px);scroll-snap-align:start;--fan-angle:0deg;--fan-offset:0px}.ds-selected{--selection-lift:-3px}}"
+    },
+    {
+      "name": "Dataset Table",
+      "kind": "custom",
+      "description": "Ledger table with a mobile horizontal scroll cue.",
+      "html": "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead><tr><th>Record</th><th>Official source</th><th>Status</th></tr></thead><tbody><tr><td>trade_headline</td><td>DOSM catalogue</td><td>Unconfigured</td></tr></tbody></table></div><p class=\"ds-scroll\">Scroll within the table to read every field.</p>",
+      "css": ".ds-table-wrap{overflow-x:auto;border-top:1px solid #172b38;border-bottom:1px solid #172b38}.ds-table{width:100%;min-width:730px;border-collapse:collapse;text-align:left}.ds-table th{padding:12px;border-bottom:1px solid #aab8c0;color:#4d5d67;font-family:\"Cascadia Mono\",Consolas,monospace;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase}.ds-table td{padding:16px 12px;border-bottom:1px solid #cbd4d9}.ds-scroll{display:none;margin:7px 0 0;color:#4d5d67;font-family:\"Cascadia Mono\",Consolas,monospace;font-size:.68rem}@media(max-width:760px){.ds-scroll{display:block}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Accession Index",
+    "overview": "The shipped interface presents an accession ledger rather than a conventional dashboard. Cool-grey stock, graphite ink, cobalt rulework and charts, lime locator tabs, and a small circular pivot mark establish the archive index. Source records, snapshot IDs, capture dates, and aligned values remain visible before interpretation.\n\nOfficial data and synthetic examples are operationally distinct. Official overview content reports source truth and explicitly shows when the web snapshot service is unconfigured. The demo is a clearly labelled fictional archive with a three-card fan, highlighted Earlier/Later role buttons, and a side-by-side earlier/later record dock.",
+    "keyCharacteristics": [
+      "Cool-grey index stock with graphite text and registration rules",
+      "Cobalt in rulework, chart lines, links, and the earlier-record dock",
+      "Lime in index tabs and the later-record dock",
+      "A small circular cobalt pivot mark",
+      "Monospace dates, IDs, keys, stamps, and tabular values"
+    ],
+    "rules": [
+      {
+        "name": "The Source Separation Rule",
+        "body": "Official-record surfaces retain DOSM/source attribution and unconfigured truth; synthetic fixture surfaces use their own banner and `FICTIONAL` markers. Cobalt and lime locate records and do not imply official status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Traceability Type Rule",
+        "body": "Dates, snapshot IDs, keys, and values use monospace tabular figures. Narrative prose remains in the sans-serif face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Ledger Rule",
+        "body": "Borders and tonal contrast carry structure; only snapshot cards use hard offset shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Lead the official overview with the Dataset index and source attribution.",
+      "Show an explicit unconfigured state after the official dataset index.",
+      "Label synthetic demo data as `SYNTHETIC DEMO` or `FICTIONAL`.",
+      "Use monospace for snapshot IDs, capture dates, keys, and values.",
+      "Show mobile table and fan scroll cues.",
+      "Preserve text labels for change meanings and role selection.",
+      "Use 44px primary targets and 42px snapshot-role targets."
+    ],
+    "donts": [
+      "Present synthetic values as official observations.",
+      "Move official source truth behind demo or loading copy.",
+      "Infer why a source changed; keep change labels observational.",
+      "Add rounded panels or soft ambient shadows.",
+      "Expand lime or cobalt into broad background fields."
+    ]
+  }
+}
