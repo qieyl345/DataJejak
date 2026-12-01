@@ -1,12 +1,53 @@
-export const officialDataset = {
+export interface OfficialDatasetRecord {
+  id: string;
+  title: string;
+  publisher: "Department of Statistics Malaysia (DOSM)",
+  sourceUrl: string;
+  catalogueUrl: string;
+  license: "CC BY 4.0";
+  updateCadence: "Monthly";
+  status: "unconfigured";
+  lastSuccessfulCheck: null;
+}
+
+const tradeHeadlineDataset: OfficialDatasetRecord = {
   id: "trade_headline",
   title: "Monthly Trade in Goods",
   publisher: "Department of Statistics Malaysia (DOSM)",
   sourceUrl: "https://storage.dosm.gov.my/trade/trade_headline.csv",
   catalogueUrl: "https://open.dosm.gov.my/data-catalogue/trade_headline",
-  status: "unconfigured" as const,
+  license: "CC BY 4.0",
+  updateCadence: "Monthly",
+  status: "unconfigured",
   lastSuccessfulCheck: null,
 };
+
+export const officialDataset = tradeHeadlineDataset;
+export const officialDatasets: OfficialDatasetRecord[] = [
+  tradeHeadlineDataset,
+  {
+    id: "lfs_month",
+    title: "Monthly Principal Labour Force Statistics",
+    publisher: "Department of Statistics Malaysia (DOSM)",
+    sourceUrl: "https://storage.dosm.gov.my/labour/lfs_month.csv",
+    catalogueUrl: "https://open.dosm.gov.my/data-catalogue/lfs_month",
+    license: "CC BY 4.0",
+    updateCadence: "Monthly",
+    status: "unconfigured",
+    lastSuccessfulCheck: null,
+  },
+  {
+    id: "ipi",
+    title: "Industrial Production Index (IPI)",
+    publisher: "Department of Statistics Malaysia (DOSM)",
+    sourceUrl: "https://storage.dosm.gov.my/ipi/ipi.csv",
+    catalogueUrl: "https://open.dosm.gov.my/data-catalogue/ipi",
+    license: "CC BY 4.0",
+    updateCadence: "Monthly",
+    status: "unconfigured",
+    lastSuccessfulCheck: null,
+  },
+];
 
 export const officialUnavailableMessage =
   "The official source is identified, but this web app has no connected snapshot service. Live values and check history are unavailable.";
@@ -14,14 +55,14 @@ export const officialUnavailableMessage =
 export interface OfficialOverviewResponse {
   status: "unconfigured";
   message: string;
-  datasets: Array<typeof officialDataset>;
+  datasets: OfficialDatasetRecord[];
   recentChanges: null;
 }
 
 export interface OfficialDatasetResponse {
   status: "unconfigured";
   message: string;
-  dataset: typeof officialDataset;
+  dataset: OfficialDatasetRecord;
   revisionCount: null;
   snapshotHistory: null;
   series: null;
@@ -55,7 +96,7 @@ export function getOfficialOverview(): OfficialOverviewResponse {
   return {
     status: "unconfigured",
     message: officialUnavailableMessage,
-    datasets: [officialDataset],
+    datasets: officialDatasets,
     recentChanges: null,
   };
 }
