@@ -8,7 +8,7 @@ from .collector import Dataset
 
 ChangeKind = Literal["new_period", "historical_backfill", "revised", "removed", "restored"]
 ComparisonStatus = Literal["baseline", "unchanged", "changed"]
-Key = tuple[str, str]
+Key = tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -57,16 +57,16 @@ class ImpactReport:
 
 
 def _index(dataset: Dataset) -> dict[Key, dict[str, str | None]]:
-    if not {"date", "series"}.issubset(dataset.columns):
-        raise ValueError("A comparable dataset must include date and series columns")
+    if "date" not in dataset.key_columns or not set(dataset.key_columns).issubset(dataset.columns):
+        raise ValueError("A comparable dataset must declare existing date-based key columns")
     rows: dict[Key, dict[str, str | None]] = {}
     for row in dataset.rows:
-        date_value, series_value = row.get("date"), row.get("series")
-        if not date_value or not series_value:
-            raise ValueError("Comparable rows must have non-null date and series keys")
-        key = (date_value, series_value)
+        key_values = tuple(row.get(column) for column in dataset.key_columns)
+        if any(value is None or value == "" for value in key_values):
+            raise ValueError("Comparable rows must have non-null key values")
+        key = tuple(str(value) for value in key_values)
         if key in rows:
-            raise ValueError(f"Duplicate (date, series) key: {key}")
+            raise ValueError(f"Duplicate key {dataset.key_columns!r}: {key}")
         rows[key] = dict(row)
     return rows
 
@@ -98,14 +98,17 @@ def compare_snapshots(
         prior_keys.update(_index(older))
 
     latest_by_series: dict[str, str] = {}
-    for date_value, series in previous_rows:
+    for row in previous_rows.values():
+        date_value = row["date"]
+        series = row.get("series") or ""
         latest_by_series[series] = max(date_value, latest_by_series.get(series, date_value))
 
     changes: list[RowChange] = []
     for key in sorted(current_rows.keys() - previous_rows.keys()):
+        series = current_rows[key].get("series") or ""
         if key in prior_keys:
             kind: ChangeKind = "restored"
-        elif key[1] in latest_by_series and key[0] > latest_by_series[key[1]]:
+        elif series in latest_by_series and current_rows[key]["date"] > latest_by_series[series]:
             kind = "new_period"
         else:
             kind = "historical_backfill"
@@ -143,14 +146,20 @@ def calculate_impacts(
         raise ValueError("Impact column must be a numeric measure")
     previous_rows = _index(previous)
     current_rows = _index(current)
+    if series is not None and (
+        "series" not in previous.columns or "series" not in current.columns
+    ):
+        raise ValueError("A series filter requires a series column in both snapshots")
     missing_columns = (
         (column,) if column not in previous.columns or column not in current.columns else ()
     )
     previous_keys = {
-        key for key in previous_rows if series is None or key[1] == series
+        key for key in previous_rows
+        if series is None or previous_rows[key].get("series") == series
     }
     current_keys = {
-        key for key in current_rows if series is None or key[1] == series
+        key for key in current_rows
+        if series is None or current_rows[key].get("series") == series
     }
     matched_keys = previous_keys & current_keys
     points: list[ImpactPoint] = []
@@ -170,7 +179,10 @@ def calculate_impacts(
             if not before.is_finite() or not after.is_finite():
                 raise ValueError(f"Column {column!r} contains a non-finite value at {key}")
             absolute_change = after - before
-            is_rate = key[1] in {"growth_yoy", "growth_mom"}
+            is_rate = (previous_rows[key].get("series") or "") in {
+                "growth_yoy",
+                "growth_mom",
+            }
             percent_change = None if is_rate or before == 0 else absolute_change * 100 / before
             percentage_point_change = absolute_change if is_rate else None
             points.append(

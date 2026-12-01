@@ -35,36 +35,55 @@ export function OfficialOverview() {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td>
-                            <Link className="dataset-link" href="/datasets/trade_headline">
-                              <span className="record-code">DOSM · {firstDataset.id}</span>
-                              <strong>{firstDataset.title}</strong>
-                            </Link>
-                          </td>
-                          <td>
-                            <a
-                              className="source-link"
-                              href={firstDataset.catalogueUrl}
-                              rel="noreferrer"
-                              target="_blank"
-                            >
-                              DOSM catalogue
-                            </a>
-                            <br />
-                            <span className="subtle">CSV source · Malaysia</span>
-                          </td>
-                          <td>
-                            <span className="mono">Not available</span>
-                            <br />
-                            <span className="subtle">No web run history</span>
-                          </td>
-                          <td>
-                            <span className="status-stamp">Unconfigured</span>
-                            <br />
-                            <span className="subtle">No live snapshot loaded</span>
-                          </td>
-                        </tr>
+                        {data.datasets.map((dataset) => (
+                          <tr key={dataset.id}>
+                            <td>
+                              {dataset.id === "trade_headline" ? (
+                                <Link
+                                  className="dataset-link"
+                                  href="/datasets/trade_headline"
+                                >
+                                  <span className="record-code">DOSM · {dataset.id}</span>
+                                  <strong>{dataset.title}</strong>
+                                </Link>
+                              ) : (
+                                <a
+                                  className="dataset-link"
+                                  href={dataset.catalogueUrl}
+                                  rel="noreferrer"
+                                  target="_blank"
+                                >
+                                  <span className="record-code">DOSM · {dataset.id}</span>
+                                  <strong>{dataset.title}</strong>
+                                </a>
+                              )}
+                            </td>
+                            <td>
+                              <a
+                                className="source-link"
+                                href={dataset.catalogueUrl}
+                                rel="noreferrer"
+                                target="_blank"
+                              >
+                                DOSM catalogue
+                              </a>
+                              <br />
+                              <span className="subtle">
+                                {dataset.license} · {dataset.updateCadence}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="mono">Not available</span>
+                              <br />
+                              <span className="subtle">No web run history</span>
+                            </td>
+                            <td>
+                              <span className="status-stamp">Unconfigured</span>
+                              <br />
+                              <span className="subtle">No live snapshot loaded</span>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>

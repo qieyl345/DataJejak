@@ -87,11 +87,12 @@ class SQLiteStore:
                 CREATE TABLE IF NOT EXISTS snapshots (
                     snapshot_id INTEGER PRIMARY KEY,
                     dataset_id TEXT NOT NULL,
-                    content_hash TEXT NOT NULL UNIQUE,
+                    content_hash TEXT NOT NULL,
                     columns_json TEXT NOT NULL,
                     row_count INTEGER NOT NULL CHECK (row_count > 0),
                     source_url TEXT NOT NULL,
-                    collected_at TEXT NOT NULL
+                    collected_at TEXT NOT NULL,
+                    UNIQUE (dataset_id, content_hash)
                 );
                 CREATE TABLE IF NOT EXISTS snapshot_rows (
                     snapshot_id INTEGER NOT NULL REFERENCES snapshots(snapshot_id),
@@ -114,12 +115,53 @@ class SQLiteStore:
                     ON collection_runs(snapshot_id);
                 """
             )
+            schema = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'snapshots'"
+            ).fetchone()[0]
+            if "CONTENT_HASH TEXT NOT NULL UNIQUE" in schema.upper():
+                connection.execute("PRAGMA foreign_keys = OFF")
+                try:
+                    connection.execute("BEGIN IMMEDIATE")
+                    connection.execute(
+                        """CREATE TABLE snapshots_new (
+                               snapshot_id INTEGER PRIMARY KEY,
+                               dataset_id TEXT NOT NULL,
+                               content_hash TEXT NOT NULL,
+                               columns_json TEXT NOT NULL,
+                               row_count INTEGER NOT NULL CHECK (row_count > 0),
+                               source_url TEXT NOT NULL,
+                               collected_at TEXT NOT NULL,
+                               UNIQUE (dataset_id, content_hash)
+                           )"""
+                    )
+                    connection.execute(
+                        """INSERT INTO snapshots_new
+                           (snapshot_id, dataset_id, content_hash, columns_json,
+                            row_count, source_url, collected_at)
+                           SELECT snapshot_id, dataset_id, content_hash, columns_json,
+                                  row_count, source_url, collected_at
+                           FROM snapshots"""
+                    )
+                    connection.execute("DROP TABLE snapshots")
+                    connection.execute(
+                        "ALTER TABLE snapshots_new RENAME TO snapshots"
+                    )
+                    connection.commit()
+                except BaseException:
+                    connection.rollback()
+                    raise
+                finally:
+                    connection.execute("PRAGMA foreign_keys = ON")
 
-    def latest_rows(self, connection: sqlite3.Connection) -> dict[tuple[str, str], dict[str, str | None]]:
+    def latest_rows(
+        self,
+        connection: sqlite3.Connection,
+        dataset_id: str = DATASET_ID,
+    ) -> dict[tuple[str, str], dict[str, str | None]]:
         latest = connection.execute(
             """SELECT snapshot_id FROM collection_runs
                WHERE dataset_id = ? ORDER BY run_id DESC LIMIT 1""",
-            (DATASET_ID,),
+            (dataset_id,),
         ).fetchone()
         if latest is None:
             return {}
@@ -130,13 +172,17 @@ class SQLiteStore:
         return {(row_date, series): json.loads(payload) for row_date, series, payload in records}
 
     def record_success(self, dataset: Dataset, source_url: str) -> tuple[str, int]:
+        dataset_id = dataset.dataset_id
         collected_at = datetime.now(timezone.utc).isoformat()
         with advisory_file_lock(self.lock_path):
             connection = self._connect()
             try:
                 connection.execute("BEGIN IMMEDIATE")
-                previous = self.latest_rows(connection)
-                current = {(str(row["date"]), str(row["series"])): row for row in dataset.rows}
+                previous = self.latest_rows(connection, dataset_id)
+                current = {
+                    (str(row["date"]), str(row.get("series") or "")): row
+                    for row in dataset.rows
+                }
                 missing = set(previous) - set(current)
                 if missing:
                     example = sorted(missing)[0]
@@ -146,7 +192,7 @@ class SQLiteStore:
 
                 existing = connection.execute(
                     "SELECT snapshot_id FROM snapshots WHERE dataset_id = ? AND content_hash = ?",
-                    (DATASET_ID, dataset.content_hash),
+                    (dataset_id, dataset.content_hash),
                 ).fetchone()
                 if existing:
                     snapshot_id = int(existing[0])
@@ -157,7 +203,7 @@ class SQLiteStore:
                            (dataset_id, content_hash, columns_json, row_count, source_url, collected_at)
                            VALUES (?, ?, ?, ?, ?, ?)""",
                         (
-                            DATASET_ID,
+                            dataset_id,
                             dataset.content_hash,
                             json.dumps(dataset.columns),
                             len(dataset.rows),
@@ -171,7 +217,7 @@ class SQLiteStore:
                         [
                             (
                                 snapshot_id,
-                                str(row["series"]),
+                                str(row.get("series") or ""),
                                 str(row["date"]),
                                 json.dumps(row, sort_keys=True, separators=(",", ":")),
                             )
@@ -184,7 +230,7 @@ class SQLiteStore:
                     """INSERT INTO collection_runs
                        (dataset_id, snapshot_id, content_hash, row_count, source_url, outcome, collected_at)
                        VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (DATASET_ID, snapshot_id, dataset.content_hash, len(dataset.rows), source_url, outcome, collected_at),
+                    (dataset_id, snapshot_id, dataset.content_hash, len(dataset.rows), source_url, outcome, collected_at),
                 )
                 connection.commit()
                 return outcome, snapshot_id
@@ -201,12 +247,12 @@ class SQLiteStore:
             runs = connection.execute("SELECT COUNT(*) FROM collection_runs").fetchone()[0]
         return int(snapshots), int(rows), int(runs)
 
-    def latest_snapshot(self) -> dict[str, object] | None:
+    def latest_snapshot(self, dataset_id: str = DATASET_ID) -> dict[str, object] | None:
         with self._managed_connection() as connection:
             record = connection.execute(
                 """SELECT content_hash, row_count, source_url, collected_at
                    FROM snapshots WHERE dataset_id = ? ORDER BY snapshot_id DESC LIMIT 1""",
-                (DATASET_ID,),
+                (dataset_id,),
             ).fetchone()
         if record is None:
             return None
@@ -216,11 +262,12 @@ class SQLiteStore:
             "source_url": record[2],
             "collected_at": record[3],
         }
-    def last_run(self) -> dict[str, object] | None:
+    def last_run(self, dataset_id: str = DATASET_ID) -> dict[str, object] | None:
         with self._managed_connection() as connection:
             record = connection.execute(
                 """SELECT content_hash, row_count, outcome, collected_at
-                   FROM collection_runs ORDER BY run_id DESC LIMIT 1"""
+                   FROM collection_runs WHERE dataset_id = ? ORDER BY run_id DESC LIMIT 1""",
+                (dataset_id,),
             ).fetchone()
         if record is None:
             return None

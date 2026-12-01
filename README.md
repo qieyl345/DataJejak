@@ -18,7 +18,8 @@ The M1 milestone has no frontend, deployment, or live Neon connection.
 
 ## Setup and commands
 
-Python 3.11+ is required. The collector uses only the standard library.
+Python 3.11+ is required. SQLite collection uses the standard library;
+PostgreSQL collection is optional.
 
 ```powershell
 python -m venv .venv
@@ -26,6 +27,9 @@ python -m venv .venv
 python -m pip install -e ".[test]"
 pytest
 python -m datajejak.cli collect
+python -m datajejak.cli collect --dataset lfs_month
+python -m datajejak.cli collect --dataset ipi
+python -m datajejak.cli collect-all
 python -m datajejak.cli status
 ```
 
@@ -97,9 +101,54 @@ npm ci
 npx playwright install chromium # once per machine
 npm run dev
 npm run lint
+npm run typecheck
 npm run test:e2e
 npm run build
 ```
 
 The synthetic demo works without database credentials. It is not a Vercel
 deployment and does not configure Neon.
+
+## M5: verified datasets, API, and operations
+
+The registry now includes `trade_headline`, `lfs_month`, and `ipi`.
+`trade_headline` uses the official full CSV; `lfs_month` and `ipi` use the
+OpenDOSM API. The new API collectors validate exact fields, monthly key
+continuity, null/key rules, decimal values, duplicate keys, content length,
+response size, and the API's configured row limit before writing. OpenDOSM
+requests are spaced by at least 16 seconds per process and retry HTTP 429 up to
+three attempts while respecting `Retry-After`. A successful unchanged fetch
+records a run without duplicating snapshot content.
+
+For PostgreSQL collection, install the optional driver and configure the writer
+connection outside the repository:
+
+```powershell
+python -m pip install -e ".[postgres]"
+$env:DATAJEJAK_WRITER_DATABASE_URL = "<writer connection string>"
+python -m datajejak.cli collect-all
+```
+
+Apply `migrations/001_initial.sql` and then
+`migrations/002_multidataset_roles.sql` with a database administrator. The
+migrations create non-login `datajejak_reader` and `datajejak_collector` group
+roles; assign separate login principals to those groups. The web app reads only
+with `DATAJEJAK_READ_DATABASE_URL`. Do not reuse the writer URL for the web app.
+The versioned read API lists snapshots at
+`/api/v1/datasets/{datasetId}/snapshots` and reads one at
+`/api/v1/datasets/{datasetId}/snapshots/{snapshotId}`. List responses default
+to 50 snapshots (maximum 100); detail responses default to 200 rows (maximum
+500), preserve decimal values as strings, and are capped at 1 MiB. Both routes
+are read-only and use parameterized SQL.
+
+CI runs the Python suite, web lint/type-check, Playwright tests, and a
+production build. The daily/manual collector workflow requires the GitHub
+repository secret `DATAJEJAK_WRITER_DATABASE_URL`; it fails closed if absent
+and serializes overlapping runs. Add the writer secret only after migrations
+and least-privilege role membership have been configured. No secret values
+belong in this repository.
+
+See [docs/DECISIONS.md](docs/DECISIONS.md) for verified source evidence and
+tradeoffs, and [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) for setup, workflow
+configuration, and the current verification matrix. No Neon connection,
+scheduled run, or Vercel deployment is claimed.
