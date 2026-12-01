@@ -35,7 +35,7 @@ jobs:
         run: npm ci
       - name: Install Playwright browser
         working-directory: web
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Lint web application
         working-directory: web
         run: npm run lint
