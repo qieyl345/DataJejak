@@ -34,6 +34,23 @@ export interface OfficialCompareResponse {
   changes: null;
 }
 
+export interface OfficialImpactResponse {
+  status: "unconfigured";
+  message: string;
+  dataset: typeof officialDataset;
+  availableSeries: null;
+  snapshots: null;
+}
+
+export interface OfficialCitationResponse {
+  status: "unconfigured";
+  message: string;
+  dataset: typeof officialDataset;
+  sourceUrl: string;
+  snapshotDate: null;
+  contentHash: null;
+}
+
 export function getOfficialOverview(): OfficialOverviewResponse {
   return {
     status: "unconfigured",
@@ -60,5 +77,26 @@ export function getOfficialCompare(): OfficialCompareResponse {
     message: officialUnavailableMessage,
     snapshots: null,
     changes: null,
+  };
+}
+
+export function getOfficialImpact(): OfficialImpactResponse {
+  return {
+    status: "unconfigured",
+    message: officialUnavailableMessage,
+    dataset: officialDataset,
+    availableSeries: null,
+    snapshots: null,
+  };
+}
+
+export function getOfficialCitation(): OfficialCitationResponse {
+  return {
+    status: "unconfigured",
+    message: officialUnavailableMessage,
+    dataset: officialDataset,
+    sourceUrl: officialDataset.sourceUrl,
+    snapshotDate: null,
+    contentHash: null,
   };
 }

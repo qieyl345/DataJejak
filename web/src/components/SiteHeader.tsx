@@ -7,6 +7,8 @@ const links = [
   { href: "/", label: "Overview" },
   { href: "/datasets/trade_headline", label: "Dataset" },
   { href: "/compare", label: "Compare" },
+  { href: "/impact", label: "Impact" },
+  { href: "/citation", label: "Citation" },
 ];
 
 export function SiteHeader() {
@@ -30,7 +32,7 @@ export function SiteHeader() {
           </Link>
         ))}
         <Link
-          aria-current={pathname === "/demo" ? "page" : undefined}
+          aria-current={pathname.startsWith("/demo") ? "page" : undefined}
           className="nav-link nav-link-demo"
           href="/demo"
         >
