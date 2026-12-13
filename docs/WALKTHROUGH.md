@@ -73,6 +73,13 @@ named `DATAJEJAK_WRITER_DATABASE_URL`; it checks that the secret exists before
 running and never falls back to local SQLite. The workflow currently has no
 configured secret in this repository.
 
+The workflow calls `python -m datajejak.cli check-writer-config` before
+installing the PostgreSQL driver or fetching data. If the setting is missing
+or is not a PostgreSQL URL, it exits with the repository Settings path and
+expected `datajejak_collector` role, without displaying the supplied value or
+creating a local SQLite database. This preflight does not test network access
+or credential validity.
+
 ## Read-only snapshot API
 
 When `DATAJEJAK_READ_DATABASE_URL` is configured with the migrated schema and
@@ -108,7 +115,8 @@ writer and reader logins, and add the writer URL as the repository secret
 `DATAJEJAK_WRITER_DATABASE_URL`. The collector uses serial dataset processing,
 a 16-second per-process OpenDOSM request gate, bounded 429 retries, and a
 workflow concurrency group. The secret value is never part of a workflow
-file. No scheduled run has been verified yet.
+file. Recent scheduled runs have failed at the required-secret preflight, so
+no source fetch or database write has been attempted.
 
 ## Secure Vercel setup (not yet configured)
 
@@ -157,14 +165,14 @@ available locally and explicitly synthetic.
 | Area | Status | Evidence |
 | --- | --- | --- |
 | `lfs_month` and `ipi` source, licence, cadence, CSV sizes, key uniqueness | PASS | DOSM/OpenDOSM catalogue, API, and CSV checks recorded in [DECISIONS.md](DECISIONS.md) |
-| Python tests | PASS | `python -m pytest -q`; 30 passed |
+| Python tests | PASS | `python -m pytest -q`; 34 passed |
 | Read API parameterization, validation, decimal-safe representation, bounds | PASS | 5 focused tests and full suite; no database connection required |
 | Web lint and type-check | PASS | `npm run lint`; `npm run typecheck` |
 | Full Playwright E2E suite | PASS | `npm run test:e2e`; 10 passed |
 | Production build | PASS | `npm run build` |
 | Offline validation failures remaining | PASS | None in the final run |
 | Live PostgreSQL migration, role membership, and read queries | NOT VERIFIED | No database credentials supplied |
-| Scheduled GitHub collection | NOT VERIFIED | Workflow added; repository secret and first successful run are absent |
+| Scheduled GitHub collection | NOT VERIFIED | Recent runs stop at secret preflight; repository writer secret and first successful collection are absent |
 | Vercel deployment | NOT VERIFIED | No deployment configured |
 
 ## Limitations
