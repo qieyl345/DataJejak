@@ -24,8 +24,14 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Require the PostgreSQL writer secret
-        run: python -m datajejak.cli check-writer-config
+        run: |
+          if [ -z "${DATAJEJAK_WRITER_DATABASE_URL:-}" ]; then
+            echo "::error::Configure DATAJEJAK_WRITER_DATABASE_URL under repository Settings > Secrets and variables > Actions > Repository secrets."
+            exit 1
+          fi
       - name: Install PostgreSQL collector support
         run: python -m pip install ".[postgres]"
+      - name: Validate PostgreSQL writer configuration
+        run: python -m datajejak.cli check-writer-config
       - name: Collect verified official datasets
         run: python -m datajejak.cli collect-all

@@ -247,6 +247,22 @@ def test_local_sqlite_fixture_collection_never_needs_writer_configuration(
     assert store.counts() == (1, 1, 1)
 
 
+def test_collection_workflow_checks_secret_then_installs_before_cli_preflight():
+    workflow = (
+        Path(__file__).parents[1] / ".github" / "workflows" / "collect.yml"
+    ).read_text(encoding="utf-8")
+    missing_secret_check = workflow.index(
+        'if [ -z "${DATAJEJAK_WRITER_DATABASE_URL:-}" ]; then'
+    )
+    package_install = workflow.index('python -m pip install ".[postgres]"')
+    cli_preflight = workflow.index(
+        "python -m datajejak.cli check-writer-config"
+    )
+    collection = workflow.index("python -m datajejak.cli collect-all")
+
+    assert missing_secret_check < package_install < cli_preflight < collection
+
+
 def test_existing_sqlite_store_migrates_to_dataset_scoped_hashes(tmp_path: Path):
     database = tmp_path / "existing.sqlite3"
     connection = sqlite3.connect(database)

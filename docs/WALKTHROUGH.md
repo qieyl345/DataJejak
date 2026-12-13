@@ -70,15 +70,15 @@ available. Do not paste credentials into source, issue comments, command
 arguments, or chat. Keep local credentials in an ignored environment file or
 process environment. The GitHub workflow reads only the repository secret
 named `DATAJEJAK_WRITER_DATABASE_URL`; it checks that the secret exists before
-running and never falls back to local SQLite. The workflow currently has no
-configured secret in this repository.
+running and never falls back to local SQLite. The repository currently has a
+secret configured under this name; its value is not read or displayed here.
 
-The workflow calls `python -m datajejak.cli check-writer-config` before
-installing the PostgreSQL driver or fetching data. If the setting is missing
-or is not a PostgreSQL URL, it exits with the repository Settings path and
-expected `datajejak_collector` role, without displaying the supplied value or
-creating a local SQLite database. This preflight does not test network access
-or credential validity.
+The workflow first checks that the secret is non-empty using a shell check, so
+that a missing secret produces actionable repository Settings guidance even
+from a clean checkout. It then installs the package and PostgreSQL extra before
+calling `python -m datajejak.cli check-writer-config` to validate the URL
+scheme. Neither check displays the supplied value or creates a local SQLite
+database. These checks do not test network access or credential validity.
 
 ## Read-only snapshot API
 
