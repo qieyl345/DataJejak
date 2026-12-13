@@ -18,7 +18,8 @@ class PostgresStore:
             import psycopg
         except ImportError as exc:
             raise CollectionError(
-                "PostgreSQL support is optional; install DataJejak with the postgres extra"
+                "PostgreSQL support is optional; install it with "
+                "python -m pip install -e '.[postgres]'"
             ) from exc
         return psycopg
 

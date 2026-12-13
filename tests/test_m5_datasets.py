@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 import io
 import json
 import sqlite3
@@ -20,7 +21,9 @@ from datajejak.collector import (
     fetch_open_dosm,
     parse_api_json,
 )
+from datajejak.cli import main
 from datajejak.datasets import IPI, LFS_MONTH
+from datajejak.postgres_store import PostgresStore
 from datajejak.service import Collector
 from datajejak.store import SQLiteStore
 
@@ -171,6 +174,77 @@ def test_failed_api_collection_does_not_create_snapshot_or_run(tmp_path: Path):
     with pytest.raises(CollectionError, match="429"):
         collector.collect()
     assert store.counts() == (0, 0, 0)
+
+
+def test_writer_preflight_reports_exact_secret_setup_without_echoing_url(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    local_database = tmp_path / "must-not-be-created.sqlite3"
+    monkeypatch.delenv("DATAJEJAK_WRITER_DATABASE_URL", raising=False)
+    monkeypatch.setenv("DATAJEJAK_DB", str(local_database))
+    assert main(["check-writer-config"]) == 1
+    missing = capsys.readouterr().err
+    assert "DATAJEJAK_WRITER_DATABASE_URL" in missing
+    assert "Settings > Secrets and variables > Actions" in missing
+    assert "datajejak_collector" in missing
+    assert not local_database.exists()
+
+    dummy_url = "postgresql://unit-test-user@localhost/unit-test-db"
+    monkeypatch.setenv("DATAJEJAK_WRITER_DATABASE_URL", dummy_url)
+    assert main(["check-writer-config"]) == 0
+    valid = capsys.readouterr().out
+    assert "configuration is present" in valid
+    assert dummy_url not in valid
+
+
+def test_writer_preflight_rejects_non_postgresql_url_without_echoing_value(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    dummy_url = "sqlite:///not-a-writer"
+    monkeypatch.setenv("DATAJEJAK_WRITER_DATABASE_URL", dummy_url)
+    assert main(["check-writer-config"]) == 1
+    error = capsys.readouterr().err
+    assert "must be a PostgreSQL connection URL" in error
+    assert dummy_url not in error
+
+
+def test_missing_postgres_driver_has_an_install_command(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    original_import = builtins.__import__
+
+    def reject_psycopg(name, *args, **kwargs):
+        if name == "psycopg":
+            raise ModuleNotFoundError("No module named 'psycopg'")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_psycopg)
+    with pytest.raises(
+        CollectionError,
+        match=r"python -m pip install -e '\.\[postgres\]'",
+    ):
+        PostgresStore("postgresql://unit-test-user@localhost/unit-test-db")._connect()
+
+
+def test_local_sqlite_fixture_collection_never_needs_writer_configuration(
+    tmp_path: Path,
+):
+    payload = _body([_lfs_row("2026-09-01")])
+    store = SQLiteStore(tmp_path / "fixture-dry-run.sqlite3")
+    collector = Collector(
+        store,
+        downloader=lambda: Download(payload, len(payload)),
+        spec=LFS_MONTH,
+    )
+
+    result = collector.collect()
+
+    assert result.outcome == "created"
+    assert result.row_count == 1
+    assert store.counts() == (1, 1, 1)
 
 
 def test_existing_sqlite_store_migrates_to_dataset_scoped_hashes(tmp_path: Path):

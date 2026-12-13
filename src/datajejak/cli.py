@@ -17,6 +17,23 @@ def _default_database() -> Path:
     return Path(os.environ.get("DATAJEJAK_DB", "data/datajejak.sqlite3"))
 
 
+def _require_writer_database_url() -> str:
+    database_url = os.environ.get("DATAJEJAK_WRITER_DATABASE_URL", "").strip()
+    if not database_url:
+        raise CollectionError(
+            "Missing required GitHub Actions secret DATAJEJAK_WRITER_DATABASE_URL. "
+            "Add it under repository Settings > Secrets and variables > Actions > "
+            "Repository secrets, using a PostgreSQL writer login granted to "
+            "datajejak_collector. The connection string is never displayed."
+        )
+    if not database_url.lower().startswith(("postgresql://", "postgres://")):
+        raise CollectionError(
+            "DATAJEJAK_WRITER_DATABASE_URL must be a PostgreSQL connection URL. "
+            "Update the repository Actions secret; its value is never displayed."
+        )
+    return database_url
+
+
 def _add_storage_options(parser: argparse.ArgumentParser) -> None:
     storage = parser.add_mutually_exclusive_group()
     storage.add_argument("--db", type=Path, help="local SQLite file")
@@ -48,10 +65,23 @@ def main(argv: list[str] | None = None) -> int:
         help="collect each validated dataset serially; continue after individual source failures",
     )
     _add_storage_options(collect_all)
+    subparsers.add_parser(
+        "check-writer-config",
+        help="validate the required PostgreSQL writer URL without displaying it",
+    )
     status = subparsers.add_parser("status", help="show local snapshot and successful collection history")
     _add_storage_options(status)
     status.add_argument("--dataset", choices=tuple(DATASETS), default="trade_headline")
     args = parser.parse_args(argv)
+    if args.command == "check-writer-config":
+        try:
+            _require_writer_database_url()
+        except CollectionError as exc:
+            print(f"configuration error: {exc}", file=sys.stderr)
+            return 1
+        print("Writer configuration is present; connection string was not displayed.")
+        return 0
+
     store = _store_from_args(args)
     try:
         if args.command == "collect":

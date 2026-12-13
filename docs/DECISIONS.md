@@ -103,10 +103,10 @@ exports where applicable.
 | Check | Result | Evidence / limitation |
 | --- | --- | --- |
 | Official `lfs_month` and `ipi` metadata, CSV sizes, row counts, and key checks | PASS | Source checks recorded above on 2026-12-01 |
-| Python collector and comparison suite | PASS | `python -m pytest -q`; 30 tests passed |
+| Python collector and comparison suite | PASS | `python -m pytest -q`; 34 tests passed, including missing-secret, missing-driver, and SQLite fixture preflight cases |
 | Versioned read API input, SQL parameterization, precision, and response bounds | PASS | 5 focused API tests and full Playwright suite; no database credentials required |
 | Web lint, TypeScript, full end-to-end suite, and production build | PASS | `npm run lint`, `npm run typecheck`, `npm run test:e2e` (10 passed), `npm run build` |
 | Offline validation failures remaining | PASS | None in the final run |
 | Live PostgreSQL migration, role membership, and API queries | NOT VERIFIED | No database credentials supplied; migrations were not applied |
-| Daily GitHub scheduled collection | NOT VERIFIED | Workflow is configured but has not run against a configured writer secret |
+| Daily GitHub scheduled collection | NOT VERIFIED | Recent schedules fail at required-secret preflight; no dataset fetch or database write occurs until the repository writer secret is configured |
 | Vercel deployment and live Neon data | NOT VERIFIED | No deployment or production database configured |
